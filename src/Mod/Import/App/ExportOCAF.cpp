@@ -175,6 +175,10 @@ int ExportOCAF::exportObject(App::DocumentObject* obj,
 
         return_label = root_id;
     }
+
+    // keep a copy of the original object for naming purposes
+    App::DocumentObject* originalObj = obj;
+
     if (obj->isDerivedFrom(PartDesign::Body::getClassTypeId())) {
         PartDesign::Body* body = static_cast<PartDesign::Body*>(obj);
         App::DocumentObject* tip = body->Tip.getValue();
@@ -189,8 +193,9 @@ int ExportOCAF::exportObject(App::DocumentObject* obj,
         std::vector<Base::Color> colors;
         findColors(part, colors);
 
+        const char* label = (originalObj != obj) ? originalObj->Label.getValue() : nullptr;
         return_label =
-            saveShape(part, colors, hierarchical_label, hierarchical_loc, hierarchical_part);
+            saveShape(part, colors, hierarchical_label, hierarchical_loc, hierarchical_part, label);
     }
 
     return return_label;
@@ -231,7 +236,8 @@ int ExportOCAF::saveShape(Part::Feature* part,
                           const std::vector<Base::Color>& colors,
                           std::vector<TDF_Label>& hierarchical_label,
                           std::vector<TopLoc_Location>& hierarchical_loc,
-                          std::vector<App::DocumentObject*>& hierarchical_part)
+                          std::vector<App::DocumentObject*>& hierarchical_part,
+                          const char* labelOverride)
 {
     const TopoDS_Shape& shape = part->Shape.getValue();
     if (shape.IsNull()) {
@@ -265,8 +271,8 @@ int ExportOCAF::saveShape(Part::Feature* part,
     TDF_Label shapeLabel = aShapeTool->NewShape();
     aShapeTool->SetShape(shapeLabel, baseShape);
 
+    const char* labelToUse = labelOverride ? labelOverride : part->Label.getValue();
     TDataStd_Name::Set(shapeLabel, TCollection_ExtendedString(part->Label.getValue(), true));
-
 
     /*
         if (keepExplicitPlacement) {
