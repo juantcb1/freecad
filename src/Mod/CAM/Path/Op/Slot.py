@@ -789,7 +789,8 @@ class ObjectSlot(PathOp.ObjectOp):
                         pnts = self._processSingleVertFace(obj, BE)
                         perpZero = False
                 elif self.shapeType1 == "Edge" and self.shapeType2 == "Edge":
-                    Path.Log.debug("_finishLine() Perp, featureCnt == 2")
+                    perpZero = False
+                Path.Log.debug("_finishLine() Perp, featureCnt == 2")
             if perpZero:
                 (p1, p2) = pnts
                 initPerpDist = p1.sub(p2).Length
