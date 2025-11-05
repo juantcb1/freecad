@@ -278,7 +278,10 @@ Command = PathOpGui.SetupOperation(
     "CAM_Slot",
     QtCore.QT_TRANSLATE_NOOP("CAM_Slot", "Slot"),
     QtCore.QT_TRANSLATE_NOOP(
-        "CAM_Slot", "Create a Slot operation from selected geometry or custom points."
+        "CAM_Slot",
+        "Create a single Slot operation from selected geometry or custom points."
+        "\n\nSelect one or two shapes to determine start and end points of the slot."
+        "\nAllowed selection: two vertexes, one or two edges, one or two faces.",
     ),
     PathSlot.SetupProperties,
 )
