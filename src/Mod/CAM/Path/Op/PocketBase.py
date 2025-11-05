@@ -106,6 +106,10 @@ class ObjectPocket(PathAreaOp.ObjectOp):
         if len(obj.Base) == 0:
             return
         super().opExecute(obj)
+        if obj.ClearingPattern == "ZigZagOffset":
+            obj.setEditorMode("ExtraOffsetZigZag", 0)  # unhide
+        else:
+            obj.setEditorMode("ExtraOffsetZigZag", 2)  # hide
 
     def areaOpSetDefaultValues(self, obj, job):
         obj.PocketLastStepOver = 0
@@ -137,6 +141,15 @@ class ObjectPocket(PathAreaOp.ObjectOp):
             QT_TRANSLATE_NOOP(
                 "App::Property",
                 "Extra offset to apply to the operation. Direction is operation dependent.",
+            ),
+        )
+        obj.addProperty(
+            "App::PropertyDistance",
+            "ExtraOffsetZigZag",
+            "Pocket",
+            QT_TRANSLATE_NOOP(
+                "App::Property",
+                "Extra offset to apply to the ZigZag path with pattern ZigZagOffset.",
             ),
         )
         obj.addProperty(
@@ -196,6 +209,8 @@ class ObjectPocket(PathAreaOp.ObjectOp):
             ),
         )
 
+        obj.setEditorMode("ExtraOffsetZigZag", 2)  # hide
+
         for n in self.pocketPropertyEnumerations():
             setattr(obj, n[0], n[1])
 
@@ -222,8 +237,9 @@ class ObjectPocket(PathAreaOp.ObjectOp):
         params["PocketStepover"] = (self.radius * 2) * (float(obj.StepOver) / 100)
         extraOffset = obj.ExtraOffset.Value
         if self.pocketInvertExtraOffset():
-            extraOffset = 0 - extraOffset
+            extraOffset = -extraOffset
         params["PocketExtraOffset"] = extraOffset
+        params["PocketExtraOffsetzz"] = obj.ExtraOffsetZigZag.Value
         params["ToolRadius"] = self.radius
         params["PocketLastStepover"] = obj.PocketLastStepOver
 
@@ -267,6 +283,20 @@ class ObjectPocket(PathAreaOp.ObjectOp):
                     "Skips machining regions that have already been cleared by previous operations.",
                 ),
             )
+        if not hasattr(obj, "ExtraOffsetZigZag"):
+            obj.addProperty(
+                "App::PropertyDistance",
+                "ExtraOffsetZigZag",
+                "Pocket",
+                QT_TRANSLATE_NOOP(
+                    "App::Property",
+                    "Extra offset to apply to the ZigZag path with pattern ZigZagOffset.",
+                ),
+            )
+            if obj.ClearingPattern == "ZigZagOffset":
+                obj.setEditorMode("ExtraOffsetZigZag", 1)  # unhide
+            else:
+                obj.setEditorMode("ExtraOffsetZigZag", 2)  # hide
 
         if hasattr(obj, "OffsetPattern"):
             obj.setGroupOfProperty("OffsetPattern", "Pocket")
